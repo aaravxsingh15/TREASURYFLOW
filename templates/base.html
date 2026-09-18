@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}TreasuryFlow{% endblock %} · TreasuryFlow</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">TF</div>
+      <div class="brand-text">
+        <div class="name">TreasuryFlow</div>
+        <div class="tag">Liquidity Simulation</div>
+      </div>
+    </div>
+    <a class="nav-link {% if request.path == '/' or request.path.startswith('/dashboard') %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="dot"></span>Dashboard</a>
+    <a class="nav-link {% if request.path.startswith('/forecast') %}active{% endif %}" href="{{ url_for('forecast_page') }}"><span class="dot"></span>Forecast</a>
+    <a class="nav-link {% if request.path.startswith('/cashflows') %}active{% endif %}" href="{{ url_for('cashflows_page') }}"><span class="dot"></span>Cash Flows</a>
+    <a class="nav-link {% if request.path.startswith('/scenarios') %}active{% endif %}" href="{{ url_for('scenarios_page') }}"><span class="dot"></span>Scenarios</a>
+    <a class="nav-link {% if request.path.startswith('/stress-test') %}active{% endif %}" href="{{ url_for('stress_test_page') }}"><span class="dot"></span>Stress Test</a>
+    <a class="nav-link {% if request.path.startswith('/about') %}active{% endif %}" href="{{ url_for('about_page') }}"><span class="dot"></span>About</a>
+    <div class="sidebar-footer">
+      TreasuryFlow is an independent educational simulation. Not affiliated with Barclays or any bank. Synthetic data only.
+    </div>
+  </aside>
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

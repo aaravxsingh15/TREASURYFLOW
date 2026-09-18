@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Scenarios{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Scenario Analysis</h1>
+    <p class="subtitle">Compare Base Case, Mild Stress, Severe Stress and a fully custom what-if scenario.</p>
+  </div>
+  <div class="header-controls">
+    <select id="horizon-select">
+      {% for h in forecast_horizons %}
+      <option value="{{ h }}" {% if h == horizon %}selected{% endif %}>{{ h }}-day horizon</option>
+      {% endfor %}
+    </select>
+    <button class="btn-primary" id="run-scenario-btn">Run Scenario</button>
+  </div>
+</div>
+
+<div class="scenario-grid" id="scenario-cards">
+  {% for key, s in scenarios.items() %}
+  <div class="scenario-card {% if key == scenario_key %}selected{% endif %}" data-key="{{ key }}">
+    <div class="badge">{{ key.replace('_',' ') }}</div>
+    <div class="name">{{ s.label }}</div>
+    <div class="desc">{{ s.description }}</div>
+  </div>
+  {% endfor %}
+  <div class="scenario-card {% if scenario_key == 'CUSTOM' %}selected{% endif %}" data-key="CUSTOM">
+    <div class="badge">Custom</div>
+    <div class="name">Custom Scenario</div>
+    <div class="desc">Build your own shock using the what-if controls below.</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">What-If Controls</div>
+  <div class="panel-subtitle">Adjust drivers and click "Run Scenario" to update the projection instantly.</div>
+  <div class="controls-grid">
+    <div class="control-row">
+      <label>Initial Cash Balance <span class="val" id="val-initial-cash"></span></label>
+      <input type="number" id="ctrl-initial-cash" step="1">
+    </div>
+    <div class="control-row">
+      <label>Liquidity Buffer Requirement <span class="val" id="val-buffer"></span></label>
+      <input type="number" id="ctrl-buffer" step="1">
+    </div>
+    <div class="control-row">
+      <label>Customer Withdrawal Growth <span class="val" id="val-withdrawals">0%</span></label>
+      <input type="range" id="ctrl-withdrawals" min="-50" max="100" value="0">
+    </div>
+    <div class="control-row">
+      <label>Customer Deposit Change <span class="val" id="val-deposits">0%</span></label>
+      <input type="range" id="ctrl-deposits" min="-60" max="40" value="0">
+    </div>
+    <div class="control-row">
+      <label>Loan Repayments Change <span class="val" id="val-repayments">0%</span></label>
+      <input type="range" id="ctrl-repayments" min="-60" max="40" value="0">
+    </div>
+    <div class="control-row">
+      <label>Loan Disbursements Change <span class="val" id="val-disbursements">0%</span></label>
+      <input type="range" id="ctrl-disbursements" min="-60" max="60" value="0">
+    </div>
+    <div class="control-row">
+      <label>Debt Maturities Change <span class="val" id="val-debt">0%</span></label>
+      <input type="range" id="ctrl-debt" min="-50" max="100" value="0">
+    </div>
+    <div class="control-row">
+      <label>Market Stress (Outflows) <span class="val" id="val-market">0%</span></label>
+      <input type="range" id="ctrl-market" min="-30" max="100" value="0">
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Baseline vs Scenario — Projected Closing Cash</div>
+  <div class="chart-canvas-wrap tall"><canvas id="sc-chart-compare"></canvas></div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Funding Gap Result</div>
+  <div class="result-grid" id="sc-funding-gap-cards">
+    <div class="result-card"><div class="label">Has Shortfall</div><div class="value" id="sc-has-shortfall">{{ "Yes" if funding_gap.has_shortfall else "No" }}</div></div>
+    <div class="result-card"><div class="label">Shortfall Start</div><div class="value" id="sc-shortfall-start">{{ funding_gap.shortfall_start_date or "—" }}</div></div>
+    <div class="result-card"><div class="label">Peak Funding Requirement</div><div class="value" id="sc-peak-funding">{{ "%.1f"|format(funding_gap.peak_funding_requirement) }}{{ currency_unit }}</div></div>
+    <div class="result-card"><div class="label">Duration Below Buffer</div><div class="value" id="sc-duration">{{ funding_gap.duration_below_buffer_days }} days</div></div>
+  </div>
+</div>
+
+<script id="scenario-presets" type="application/json">{{ scenarios | tojson }}</script>
+<script id="scenario-defaults" type="application/json">{{ params | tojson }}</script>
+<script id="scenario-comparison" type="application/json">{{ comparison | tojson }}</script>
+<script>
+  window.TF_SCENARIO_KEY = {{ scenario_key | tojson }};
+  window.TF_HORIZON = {{ horizon | tojson }};
+  window.TF_CURRENCY_UNIT = {{ currency_unit | tojson }};
+  window.TF_CURRENT_CASH = {{ current_cash | tojson }};
+  window.TF_CURRENT_BUFFER = {{ current_buffer | tojson }};
+</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scenarios.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>About TreasuryFlow</h1>
+    <p class="subtitle">Liquidity &amp; Cash-Flow Stress Simulation Platform</p>
+  </div>
+</div>
+
+<div class="disclaimer">
+  <strong>Disclaimer:</strong> TreasuryFlow is an independent educational project inspired by common treasury and
+  liquidity-management challenges in banking. It is not affiliated with, endorsed by, or built using proprietary
+  information from Barclays. All data used is synthetically generated for demonstration purposes.
+</div>
+
+<div class="panel about-section">
+  <h2>Overview</h2>
+  <p>
+    TreasuryFlow simulates the daily cash-flow and liquidity-management workflow of a bank treasury function:
+    tracking inflows and outflows across customer, lending, market and operational activity, projecting forward
+    cash positions, and stress-testing those projections against adverse funding conditions.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Problem Statement</h2>
+  <p>
+    Treasury teams need to answer, every day: will we have enough cash to meet obligations over the coming weeks,
+    and how much could that position deteriorate under stress? Getting this wrong risks breaching regulatory
+    liquidity buffers or scrambling for emergency funding. TreasuryFlow demonstrates, at a simplified/educational
+    scale, the analytics that support that judgment: cash-flow modelling, scenario analysis, and stress testing.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Business Use Case</h2>
+  <ul>
+    <li>Daily monitoring of cash position against a minimum liquidity buffer</li>
+    <li>Forward-looking cash-flow forecasting to anticipate shortfalls before they occur</li>
+    <li>Scenario comparison (base / mild / severe / custom) for funding and liquidity planning</li>
+    <li>Stress testing to quantify potential emergency funding needs under adverse conditions</li>
+  </ul>
+</div>
+
+<div class="panel about-section">
+  <h2>Architecture</h2>
+  <p>Flask web application over a Pandas/NumPy cash-flow engine, with SQLite persistence of simulation history:</p>
+  <ul>
+    <li><code>generate_data.py</code> — synthetic daily treasury cash-flow data generator</li>
+    <li><code>liquidity_engine.py</code> — core cash-flow and liquidity metric calculations</li>
+    <li><code>forecasting.py</code> — Holt-Winters category-level forecasting (with fallback method)</li>
+    <li><code>scenario_engine.py</code> — percentage-shock scenario application to the forecast</li>
+    <li><code>stress_engine.py</code> — predefined stress tests built on the scenario engine</li>
+    <li><code>analytics.py</code> — funding-gap analysis and the cash-flow event calendar</li>
+    <li><code>database.py</code> — SQLite persistence of cash flows and simulation run history</li>
+    <li><code>app.py</code> — Flask routes, JSON APIs and page rendering</li>
+  </ul>
+</div>
+
+<div class="panel about-section">
+  <h2>Synthetic Data</h2>
+  <p>
+    Approximately three years of daily data (2023–2025) generated with realistic weekday, month-end, quarter-end
+    and seasonal patterns: salary spikes at month end, debt maturities concentrated at quarter end, quarterly tax
+    payments, sparse asset-sale events, and volatile market-linked flows. All figures are expressed in $M and are
+    entirely synthetic.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Cash-Flow Engine</h2>
+  <p>
+    Computes total inflows/outflows, net and cumulative cash flow, closing cash, liquidity surplus/gap, buffer
+    coverage ratio and liquidity runway (days of cash left at the trailing net burn rate) from the daily category
+    data.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Forecasting</h2>
+  <p>
+    Each of the 16 cash-flow categories is forecast independently using Holt-Winters exponential smoothing with
+    weekly seasonality (statsmodels), falling back automatically to a transparent weekday-seasonal moving average
+    when a series can't be reliably fit. Category forecasts roll up into projected total inflows, outflows, net
+    cash flow, closing cash and buffer coverage across 7/14/30/60-day horizons.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Scenario Engine</h2>
+  <p>
+    Applies percentage shocks to specific cash-flow drivers (withdrawals, deposits, loan repayments/disbursements,
+    market flows, debt maturities, interest income, asset sales) on top of the category-level forecast, comparing
+    the shocked projection against the unadjusted baseline. Base Case, Mild Stress and Severe Stress presets are
+    provided alongside a fully custom what-if mode.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Stress Testing</h2>
+  <p>
+    Five predefined stress tests (Deposit Run, Market Shock, Large Debt Maturity, Combined Stress, Operational
+    Payment Spike) run through the scenario engine and report the lowest projected cash balance, days below buffer,
+    maximum funding gap, first breach date and required emergency funding. This is an educational simulation and
+    does not implement any regulatory liquidity stress-testing framework.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Funding Gap Analysis</h2>
+  <p>
+    When projected cash falls below the required buffer, TreasuryFlow identifies the shortfall start date, peak
+    funding requirement, and duration below buffer — the core inputs to a contingency funding decision.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Dashboard</h2>
+  <p>
+    An executive dashboard surfaces KPI cards (current cash, buffer, surplus, projected position, funding gap,
+    runway) alongside historical/projected cash-balance, inflow/outflow, cumulative flow, funding-gap-timeline,
+    category-breakdown and cash-flow-waterfall charts.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Technology Stack</h2>
+  <div class="tech-pill-row">
+    <span class="tech-pill">Python</span>
+    <span class="tech-pill">Pandas</span>
+    <span class="tech-pill">NumPy</span>
+    <span class="tech-pill">SciPy</span>
+    <span class="tech-pill">Statsmodels</span>
+    <span class="tech-pill">Flask</span>
+    <span class="tech-pill">SQLite</span>
+    <span class="tech-pill">Chart.js</span>
+    <span class="tech-pill">Plotly.js</span>
+    <span class="tech-pill">HTML / CSS / JavaScript</span>
+  </div>
+</div>
+
+<div class="panel about-section">
+  <h2>Installation</h2>
+  <pre style="background: var(--bg-2); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px;">git clone https://github.com/aaravxsingh15/TREASURYFLOW.git
+cd TREASURYFLOW
+pip install -r requirements.txt
+python generate_data.py
+python app.py</pre>
+</div>
+
+<div class="panel about-section">
+  <h2>How to Run</h2>
+  <p>
+    After installation, visit <code>http://localhost:8523</code>. The app auto-generates data and initializes the
+    SQLite database on first run if they don't already exist.
+  </p>
+</div>
+
+<div class="panel about-section">
+  <h2>Project Structure</h2>
+  <pre style="background: var(--bg-2); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px;">treasuryflow/
+├── app.py, config.py, generate_data.py
+├── forecasting.py, liquidity_engine.py
+├── scenario_engine.py, stress_engine.py
+├── analytics.py, database.py
+├── data/cashflows.csv, data/scenarios.csv
+├── database/treasury.db
+├── templates/*.html
+└── static/css/style.css, static/js/*.js</pre>
+</div>
+
+<div class="panel about-section">
+  <h2>Limitations</h2>
+  <ul>
+    <li>All data is synthetic; patterns are illustrative, not calibrated to any real institution</li>
+    <li>Forecasting and stress methodology are simplified for transparency and education, not regulatory compliance</li>
+    <li>No intraday liquidity, FX, or multi-currency modelling</li>
+    <li>Single-entity view; no group/subsidiary consolidation</li>
+  </ul>
+</div>
+
+<div class="panel about-section">
+  <h2>Future Improvements</h2>
+  <ul>
+    <li>Multi-currency cash-flow modelling and FX stress</li>
+    <li>Monte Carlo simulation of liquidity paths instead of single-path forecasts</li>
+    <li>User-uploadable cash-flow data for custom analysis</li>
+    <li>Configurable, savable scenario/stress presets per user</li>
+  </ul>
+</div>
+
+<div class="panel about-section">
+  <h2>Resume Bullets</h2>
+  <ul>
+    <li>
+      Built TreasuryFlow, a Python/Flask liquidity analytics platform simulating bank treasury cash-flow forecasting,
+      scenario analysis and stress testing across 16 cash-flow categories and 3 years of synthetic daily data.
+    </li>
+    <li>
+      Implemented Holt-Winters cash-flow forecasting, a percentage-shock scenario engine and five liquidity stress
+      tests with funding-gap analysis, visualized via an interactive Chart.js/Plotly.js treasury dashboard.
+    </li>
+  </ul>
+</div>
+
+{% endblock %}

@@ -1,0 +1,4 @@
+scenario_key,label,description,customer_withdrawals_pct,customer_deposits_pct,loan_repayments_pct,loan_disbursements_pct,market_outflows_pct,market_inflows_pct,debt_maturities_pct,interest_income_pct,asset_sales_pct
+BASE_CASE,Base Case,Normal operating conditions; forecast is left unadjusted.,0,0,0,0,0,0,0,0,0
+MILD_STRESS,Mild Stress,Modest deposit outflow and softer funding markets.,15,-10,-5,0,20,-10,0,-5,-20
+SEVERE_STRESS,Severe Stress,"Sharp deposit run, frozen funding markets and reduced asset-sale liquidity.",35,-20,-15,0,50,-30,10,-10,-60

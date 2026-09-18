@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Cash Flows{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Daily Cash-Flow Ledger</h1>
+    <p class="subtitle">Full synthetic daily cash-flow history, most recent first.</p>
+  </div>
+</div>
+
+<div class="chart-grid" style="margin-bottom: 20px;">
+  <div class="panel">
+    <div class="panel-title">Inflow Concentration (Trailing 30 Days)</div>
+    <div class="panel-subtitle">Share of total inflows by category.</div>
+    <table class="data-table">
+      <tbody>
+      {% for k, v in concentration.inflow_share.items() %}
+        <tr><td style="text-align:left;">{{ k.replace('_',' ') }}</td><td>{{ "%.1f"|format(v * 100) }}%</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Outflow Concentration (Trailing 30 Days)</div>
+    <div class="panel-subtitle">Share of total outflows by category.</div>
+    <table class="data-table">
+      <tbody>
+      {% for k, v in concentration.outflow_share.items() %}
+        <tr><td style="text-align:left;">{{ k.replace('_',' ') }}</td><td>{{ "%.1f"|format(v * 100) }}%</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Cash-Flow Detail</div>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th><th>Opening</th><th>Total In</th><th>Total Out</th><th>Net Flow</th>
+          <th>Closing</th><th>Buffer</th><th>Surplus / Gap</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.date }}</td>
+          <td>{{ "%.2f"|format(r.opening_cash) }}</td>
+          <td class="pos">{{ "%.2f"|format(r.total_inflows) }}</td>
+          <td class="neg">{{ "%.2f"|format(r.total_outflows) }}</td>
+          <td class="{{ 'pos' if r.net_cash_flow >= 0 else 'neg' }}">{{ "%.2f"|format(r.net_cash_flow) }}</td>
+          <td>{{ "%.2f"|format(r.closing_cash) }}</td>
+          <td>{{ "%.2f"|format(r.minimum_liquidity_buffer) }}</td>
+          <td class="{{ 'pos' if r.liquidity_surplus >= 0 else 'neg' }}">{{ "%.2f"|format(r.liquidity_surplus) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    {% if page > 1 %}<a class="btn" href="{{ url_for('cashflows_page', page=page-1) }}">&laquo; Newer</a>{% endif %}
+    <span class="btn" style="cursor:default;">Page {{ page }} / {{ total_pages }}</span>
+    {% if page < total_pages %}<a class="btn" href="{{ url_for('cashflows_page', page=page+1) }}">Older &raquo;</a>{% endif %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Executive Liquidity Dashboard</h1>
+    <p class="subtitle">Current treasury position, historical cash trend and {{ horizon }}-day projection.</p>
+  </div>
+  <div class="header-controls">
+    <form method="get" id="horizon-form">
+      <select name="horizon" onchange="document.getElementById('horizon-form').submit()">
+        {% for h in forecast_horizons %}
+        <option value="{{ h }}" {% if h == horizon %}selected{% endif %}>{{ h }}-day horizon</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+<div class="disclaimer">
+  <strong>Educational simulation.</strong> All figures are generated from synthetic data and a simplified modelling
+  methodology. This platform does not implement regulatory-grade liquidity or stress-testing frameworks (e.g. LCR, NSFR, ILAAP)
+  and is not affiliated with, endorsed by, or built using proprietary information from Barclays or any other institution.
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="accent-bar"></div>
+    <div class="label">Current Cash Position</div>
+    <div class="value">{{ currency_symbol }}{{ "%.1f"|format(kpis.current_cash_position) }}{{ currency_unit }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="accent-bar"></div>
+    <div class="label">Minimum Required Buffer</div>
+    <div class="value">{{ currency_symbol }}{{ "%.1f"|format(kpis.minimum_required_buffer) }}{{ currency_unit }}</div>
+  </div>
+  <div class="kpi-card {% if kpis.liquidity_surplus < 0 %}alert{% endif %}">
+    <div class="accent-bar"></div>
+    <div class="label">Liquidity Surplus</div>
+    <div class="value {% if kpis.liquidity_surplus < 0 %}negative{% else %}positive{% endif %}">
+      {{ currency_symbol }}{{ "%.1f"|format(kpis.liquidity_surplus) }}{{ currency_unit }}
+    </div>
+  </div>
+  <div class="kpi-card {% if kpis.projected_closing_cash_horizon is not none and kpis.projected_closing_cash_horizon < kpis.minimum_required_buffer %}alert{% endif %}">
+    <div class="accent-bar"></div>
+    <div class="label">{{ horizon }}-Day Projected Cash Position</div>
+    <div class="value">
+      {% if kpis.projected_closing_cash_horizon is not none %}{{ currency_symbol }}{{ "%.1f"|format(kpis.projected_closing_cash_horizon) }}{{ currency_unit }}{% else %}—{% endif %}
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="accent-bar"></div>
+    <div class="label">Lowest Projected Cash Balance</div>
+    <div class="value">
+      {% if kpis.lowest_projected_cash_balance is not none %}{{ currency_symbol }}{{ "%.1f"|format(kpis.lowest_projected_cash_balance) }}{{ currency_unit }}{% else %}—{% endif %}
+    </div>
+    <div class="meta">{{ kpis.lowest_projected_cash_date or "" }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="accent-bar"></div>
+    <div class="label">Largest Daily Outflow (Historical)</div>
+    <div class="value">{{ currency_symbol }}{{ "%.1f"|format(kpis.largest_daily_outflow) }}{{ currency_unit }}</div>
+  </div>
+  <div class="kpi-card {% if kpis.projected_funding_gap > 0 %}alert{% endif %}">
+    <div class="accent-bar"></div>
+    <div class="label">Projected Funding Gap</div>
+    <div class="value {% if kpis.projected_funding_gap > 0 %}negative{% else %}positive{% endif %}">
+      {{ currency_symbol }}{{ "%.1f"|format(kpis.projected_funding_gap) }}{{ currency_unit }}
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="accent-bar"></div>
+    <div class="label">Liquidity Runway</div>
+    <div class="value">
+      {% if kpis.liquidity_runway_days == kpis.liquidity_runway_days and kpis.liquidity_runway_days != None and kpis.liquidity_runway_days|float < 999999 %}
+        {{ "%.0f"|format(kpis.liquidity_runway_days) }} days
+      {% else %}
+        Not burning
+      {% endif %}
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="accent-bar"></div>
+    <div class="label">Buffer Coverage Ratio</div>
+    <div class="value">{{ "%.2f"|format(kpis.buffer_coverage_ratio) }}x</div>
+  </div>
+</div>
+
+<div class="chart-grid">
+  <div class="panel">
+    <div class="panel-title">Historical &amp; Projected Cash Balance</div>
+    <div class="panel-subtitle">Trailing 180 days plus the {{ horizon }}-day forecast, against the minimum liquidity buffer.</div>
+    <div class="chart-canvas-wrap tall"><canvas id="chart-cash-balance"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Daily Inflows vs Outflows</div>
+    <div class="panel-subtitle">Trailing 60 days.</div>
+    <div class="chart-canvas-wrap"><canvas id="chart-in-out"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Cumulative Net Cash Flow</div>
+    <div class="panel-subtitle">Trailing 180 days.</div>
+    <div class="chart-canvas-wrap"><canvas id="chart-cumulative"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Funding Gap Timeline</div>
+    <div class="panel-subtitle">Projected shortfall vs. buffer over the {{ horizon }}-day horizon.</div>
+    <div class="chart-canvas-wrap"><canvas id="chart-funding-gap"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Cash-Flow Category Breakdown</div>
+    <div class="panel-subtitle">Average daily contribution, trailing 30 days.</div>
+    <div class="chart-canvas-wrap"><canvas id="chart-breakdown"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Cash-Flow Waterfall (Trailing 30 Days)</div>
+    <div class="panel-subtitle">Opening cash through each category to closing cash.</div>
+    <div id="chart-waterfall" style="height: 320px;"></div>
+  </div>
+</div>
+
+{% if funding_gap.has_shortfall %}
+<div class="panel">
+  <div class="panel-title">Funding Gap Alert</div>
+  <p class="panel-subtitle">
+    Projected cash first falls below the required buffer on <strong>{{ funding_gap.shortfall_start_date }}</strong>,
+    with a peak funding requirement of {{ currency_symbol }}{{ "%.1f"|format(funding_gap.peak_funding_requirement) }}{{ currency_unit }}
+    on {{ funding_gap.peak_funding_date }}, lasting {{ funding_gap.duration_below_buffer_days }} day(s).
+  </p>
+</div>
+{% endif %}
+
+<script id="history-data" type="application/json">{{ history_tail | tojson }}</script>
+<script id="forecast-data" type="application/json">{{ forecast_records | tojson }}</script>
+<script id="breakdown-data" type="application/json">{{ breakdown | tojson }}</script>
+<script id="waterfall-data" type="application/json">{{ waterfall | tojson }}</script>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

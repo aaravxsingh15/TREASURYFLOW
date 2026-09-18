@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Stress Test{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Liquidity Stress Testing</h1>
+    <p class="subtitle">Run predefined stress scenarios against the projected liquidity position.</p>
+  </div>
+  <div class="header-controls">
+    <select id="horizon-select">
+      {% for h in forecast_horizons %}
+      <option value="{{ h }}" {% if h == horizon %}selected{% endif %}>{{ h }}-day horizon</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<div class="disclaimer">
+  <strong>Educational simulation only.</strong> These stress tests illustrate cash-flow sensitivity to hypothetical
+  shocks using a simplified methodology. They do not constitute regulatory-grade stress testing (e.g. Basel LCR/NSFR,
+  ILAAP/ICAAP) and are not affiliated with, endorsed by, or built using proprietary information from Barclays or any
+  other institution.
+</div>
+
+<div class="scenario-grid" id="stress-cards">
+  {% for key, s in stress_tests.items() %}
+  <div class="scenario-card {% if key == stress_key %}selected{% endif %}" data-key="{{ key }}">
+    <div class="badge">Stress Test</div>
+    <div class="name">{{ s.label }}</div>
+    <div class="desc">{{ s.description }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <div class="panel-title" id="st-result-title">{{ result.label }} — Results</div>
+  <div class="result-grid" id="st-result-cards">
+    <div class="result-card"><div class="label">Lowest Cash Balance</div><div class="value" id="st-lowest">{{ "%.1f"|format(result.lowest_cash_balance) }}{{ currency_unit }}</div></div>
+    <div class="result-card"><div class="label">Days Below Buffer</div><div class="value" id="st-days-below">{{ result.days_below_buffer }}</div></div>
+    <div class="result-card"><div class="label">Maximum Funding Gap</div><div class="value" id="st-max-gap">{{ "%.1f"|format(result.max_funding_gap) }}{{ currency_unit }}</div></div>
+    <div class="result-card"><div class="label">First Buffer Breach</div><div class="value" id="st-breach-date">{{ result.first_breach_date or "No breach" }}</div></div>
+    <div class="result-card"><div class="label">Required Emergency Funding</div><div class="value" id="st-emergency">{{ "%.1f"|format(result.required_emergency_funding) }}{{ currency_unit }}</div></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Stress vs Baseline — Projected Closing Cash</div>
+  <div class="chart-canvas-wrap tall"><canvas id="st-chart-compare"></canvas></div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">All Stress Tests — Summary ({{ horizon }}-Day Horizon)</div>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr><th>Stress Test</th><th>Lowest Cash</th><th>Days Below Buffer</th><th>Max Funding Gap</th><th>First Breach</th><th>Emergency Funding</th></tr>
+      </thead>
+      <tbody>
+        {% for r in all_results %}
+        <tr class="stress-table-row {% if r.days_below_buffer > 0 %}breach{% endif %}">
+          <td style="text-align:left;">{{ r.label }}</td>
+          <td>{{ "%.1f"|format(r.lowest_cash_balance) }}</td>
+          <td>{{ r.days_below_buffer }}</td>
+          <td>{{ "%.1f"|format(r.max_funding_gap) }}</td>
+          <td>{{ r.first_breach_date or "—" }}</td>
+          <td>{{ "%.1f"|format(r.required_emergency_funding) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script id="stress-comparison" type="application/json">{{ comparison | tojson }}</script>
+<script>
+  window.TF_STRESS_KEY = {{ stress_key | tojson }};
+  window.TF_HORIZON = {{ horizon | tojson }};
+  window.TF_CURRENCY_UNIT = {{ currency_unit | tojson }};
+</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/stress.js') }}"></script>
+{% endblock %}
