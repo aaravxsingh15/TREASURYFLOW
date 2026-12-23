@@ -5,7 +5,7 @@ Flask web application tying together the cash-flow engine, forecasting
 module, scenario engine and stress-test engine into a treasury dashboard.
 
 Educational portfolio project. Not affiliated with, endorsed by, or built
-using proprietary information from Barclays or any other institution. All
+using proprietary information from any institution. All
 data is synthetically generated.
 """
 

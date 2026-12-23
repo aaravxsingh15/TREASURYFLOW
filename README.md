@@ -3,7 +3,7 @@
 **Liquidity & Cash-Flow Stress Simulation Platform**
 
 TreasuryFlow is an independent educational project inspired by common treasury and liquidity-management challenges
-in banking. It is not affiliated with, endorsed by, or built using proprietary information from Barclays. All data
+in banking. It is not affiliated with, endorsed by, or built using proprietary information from any financial institution. All data
 used is synthetically generated for demonstration purposes.
 
 ---
@@ -218,7 +218,7 @@ treasuryflow/
 ## Disclaimer
 
 TreasuryFlow is an independent educational project inspired by common treasury and liquidity-management challenges
-in banking. It is not affiliated with, endorsed by, or built using proprietary information from Barclays.
+in banking. It is not affiliated with, endorsed by, or built using proprietary information from any financial institution.
 
 ---
 
